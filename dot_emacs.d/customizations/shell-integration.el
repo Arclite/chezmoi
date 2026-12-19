@@ -36,14 +36,21 @@ apps are not started from a shell."
   (if (string-match "\\(pwsh\\)$" (getenv "SHELL"))
       (set-exec-path-from-powershell)
     (set-exec-path-from-shell))
+  ;; nix-darwin's system profile. The shell's PATH normally includes it
+  ;; already; this is a fallback (appended, so the shell's order wins).
+  (let ((nix-bin "/run/current-system/sw/bin"))
+    (when (and (file-directory-p nix-bin)
+               (not (member nix-bin exec-path)))
+      (setenv "PATH" (concat (getenv "PATH") path-separator nix-bin))
+      (add-to-list 'exec-path nix-bin t)))
   (let ((shims (expand-file-name "~/.local/share/mise/shims")))
     (setenv "PATH" (concat shims path-separator (getenv "PATH")))
     (add-to-list 'exec-path shims)))
 
-;; Configure ripgrep executable path
+;; Configure ripgrep executable path (wherever it's installed: Homebrew or Nix)
 (use-package rg
   :config
-  (setq rg-executable "/opt/homebrew/bin/rg"))
+  (setq rg-executable (or (executable-find "rg") "rg")))
 
 ;; Fix C compiler environment variable
 (setenv "CC" "/usr/bin/clang")
