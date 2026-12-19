@@ -54,4 +54,4 @@ alias boots=boot
 
 # Added by Krypton
 export GPG_TTY=$(tty)
-eval "$(~/.local/bin/mise activate zsh)"
+command -v mise >/dev/null && eval "$(mise activate zsh)"

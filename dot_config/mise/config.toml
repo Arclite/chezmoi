@@ -1,0 +1,9 @@
+[tools]
+bun = "latest"
+caddy = "2.9.1"
+node = "24.15.0"
+rust = "1.86.0"
+swift = "6.3"
+
+[settings]
+experimental = true
