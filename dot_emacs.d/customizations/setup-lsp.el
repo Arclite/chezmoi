@@ -15,6 +15,33 @@
      (call-process (getenv "SHELL") nil t nil "-l" "-i" "-c" "xcrun --find sourcekit-lsp")
      (buffer-string))))
 
+(defvar pado:xcode-sourcekit-lsp nil
+  "Cached path to Xcode's sourcekit-lsp.")
+
+(defun pado:project-pins-swift-with-mise-p (dir)
+  "Non-nil if a mise config at or above DIR pins a Swift toolchain."
+  (locate-dominating-file
+   dir
+   (lambda (d)
+     (seq-some (lambda (name)
+                 (let ((f (expand-file-name name d)))
+                   (and (file-readable-p f)
+                        (with-temp-buffer
+                          (insert-file-contents f)
+                          (re-search-forward "^[ \t]*swift[ \t]*=\\|^swift " nil t)))))
+               '("mise.toml" ".mise.toml" "mise.local.toml" ".tool-versions")))))
+
+(defun pado:sourcekit-lsp-contact (_interactive)
+  "Use the project's mise-pinned toolchain's sourcekit-lsp, else Xcode's.
+sourcekit-lsp must come from the same toolchain that builds the project,
+or sourcekitd fails with \"Loading the standard library failed\"."
+  (or (and (pado:project-pins-swift-with-mise-p default-directory)
+           (let ((p (string-trim
+                     (shell-command-to-string "mise which sourcekit-lsp 2>/dev/null"))))
+             (and (file-executable-p p) (list p))))
+      (list (or pado:xcode-sourcekit-lsp
+                (setq pado:xcode-sourcekit-lsp (pado:sourcekit-lsp-path-xcrun-pwsh))))))
+
 ;; Configure Eglot LSP client
 (use-package eglot
   :custom
@@ -22,7 +49,7 @@
   :config
   ;; Swift LSP configuration
   (add-to-list 'eglot-server-programs
-               `(swift-ts-mode . (,(pado:sourcekit-lsp-path-xcrun-pwsh))))
+               '(swift-ts-mode . pado:sourcekit-lsp-contact))
 
   ;; TypeScript LSP configuration
   (add-to-list 'eglot-server-programs
