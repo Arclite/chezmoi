@@ -17,7 +17,7 @@ New-Alias ls Get-ChildItem
 
 . "$HOME/.config/powershell/LocalSettings.ps1" | Invoke-Expression
 
-Invoke-Expression (&/usr/local/bin/starship init powershell)
+if (Get-Command starship -ErrorAction SilentlyContinue) { Invoke-Expression (&starship init powershell | Out-String) }
 
 # Install PsFzf bindings, deferring the module import (~400ms) until first use
 Set-PSReadLineKeyHandler -Chord 'Ctrl+t' -ScriptBlock {
