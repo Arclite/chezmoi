@@ -15,8 +15,8 @@
 
 ;; You can uncomment this to remove the graphical toolbar at the top. After
 ;; awhile, you won't need the toolbar.
-;; (when (fboundp 'tool-bar-mode)
-;;   (tool-bar-mode -1))
+(when (fboundp 'tool-bar-mode)
+  (tool-bar-mode -1))
 
 ;; Don't show native OS scroll bars for buffers because they're redundant
 (when (fboundp 'scroll-bar-mode)
@@ -65,6 +65,11 @@
 
       ;; Mouse yank commands yank at point instead of at click.
       mouse-yank-at-point t)
+
+;; Set up proper macOS modifier keys
+(when (eq window-system 'mac)
+  (setq mac-option-modifier 'meta
+        mac-command-modifier 'super))
 
 ;; No cursor blinking, it's distracting
 (blink-cursor-mode 0)
