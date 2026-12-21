@@ -95,6 +95,7 @@
 (load "git.el")
 (load "kotlin.el")
 (load "llm.el")
+(load "nix.el")
 (load "server.el")
 (load "swift.el")
 (load "terraform.el")
